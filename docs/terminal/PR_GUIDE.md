@@ -1,6 +1,6 @@
 # Terminal PR Guide — Phase 3 & Phase 4
 
-> Fork URL placeholder: замените `YOUR_GITHUB_USER` на ваш GitHub username.
+> Fork: https://github.com/qwertyregion/RD-Agent — создайте fork на GitHub, если репозиторий ещё не существует.
 
 ---
 
@@ -13,10 +13,19 @@
 
 ### 1.2 Add fork remote
 
+Remote `myfork` уже добавлен:
+
+```
+myfork → https://github.com/qwertyregion/RD-Agent.git
+```
+
+Если нужно пересоздать:
+
 ```powershell
 cd c:\Users\QWERTY\Desktop\RD-Agent\RD-Agent
 
-git remote add myfork https://github.com/YOUR_GITHUB_USER/RD-Agent.git
+git remote remove myfork
+git remote add myfork https://github.com/qwertyregion/RD-Agent.git
 git remote -v
 ```
 
@@ -50,18 +59,18 @@ git push -u myfork feat/terminal-phase4-tiger
 ## 3. Create PR — Phase 3
 
 **Base:** `microsoft/RD-Agent` → `main`  
-**Head:** `YOUR_GITHUB_USER/RD-Agent` → `feat/terminal-phase3-execution`
+**Head:** `qwertyregion/RD-Agent` → `feat/terminal-phase3-execution`
 
 ### Via GitHub web UI
 
-https://github.com/microsoft/RD-Agent/compare/main...YOUR_GITHUB_USER:RD-Agent:feat/terminal-phase3-execution
+https://github.com/microsoft/RD-Agent/compare/main...qwertyregion:RD-Agent:feat/terminal-phase3-execution
 
 ### Via gh CLI
 
 ```powershell
 gh pr create --repo microsoft/RD-Agent `
   --base main `
-  --head YOUR_GITHUB_USER:feat/terminal-phase3-execution `
+  --head qwertyregion:feat/terminal-phase3-execution `
   --title "feat(terminal): Phase 2 closure and Phase 3 execution desk" `
   --body-file docs/terminal/PR_BODY_PHASE3.md
 ```
@@ -76,14 +85,14 @@ gh pr create --repo microsoft/RD-Agent `
 
 ### Via GitHub web UI
 
-https://github.com/microsoft/RD-Agent/compare/main...YOUR_GITHUB_USER:RD-Agent:feat/terminal-phase4-tiger
+https://github.com/microsoft/RD-Agent/compare/main...qwertyregion:RD-Agent:feat/terminal-phase4-tiger
 
 ### Via gh CLI
 
 ```powershell
 gh pr create --repo microsoft/RD-Agent `
   --base main `
-  --head YOUR_GITHUB_USER:feat/terminal-phase4-tiger `
+  --head qwertyregion:feat/terminal-phase4-tiger `
   --title "feat(terminal): Phase 4 Tiger adapter and multi-broker UI" `
   --body-file docs/terminal/PR_BODY_PHASE4.md
 ```
@@ -95,7 +104,7 @@ gh pr create --repo microsoft/RD-Agent `
 | Branch | HEAD commit | Scope |
 |--------|-------------|-------|
 | `feat/terminal-phase3-execution` | `4a14987f` | Phase 2 closure + Phase 3 execution |
-| `feat/terminal-phase4-tiger` | `0a2c6eb0` | Phase 4 Tiger + multi-broker (includes Phase 3) |
+| `feat/terminal-phase4-tiger` | `b22e4c4e` | Phase 4 Tiger + multi-broker + PR docs |
 
 Phase 4 branch is **ahead** of Phase 3 by 1 commit. If Phase 3 merges first, rebase Phase 4:
 

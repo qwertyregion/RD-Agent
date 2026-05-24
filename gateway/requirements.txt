@@ -8,3 +8,4 @@ randomname>=0.2.1
 python-multipart>=0.0.20
 pytest>=8.3.0
 pytest-asyncio>=0.24.0
+# tigeropen>=3.0.0  # optional Phase 4 live Tiger Trade

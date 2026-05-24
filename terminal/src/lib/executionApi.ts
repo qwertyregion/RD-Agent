@@ -32,13 +32,13 @@ export function fetchExecutionStatus(): Promise<ExecutionStatus> {
   return request<ExecutionStatus>("/api/v1/execution/status");
 }
 
-export function fetchPositions(category = "linear"): Promise<Position[]> {
-  const params = new URLSearchParams({ category });
+export function fetchPositions(broker = "bybit", category = "linear"): Promise<Position[]> {
+  const params = new URLSearchParams({ broker, category });
   return request<Position[]>(`/api/v1/execution/positions?${params.toString()}`);
 }
 
-export function fetchPnL(category = "linear"): Promise<PnLSnapshot> {
-  const params = new URLSearchParams({ category });
+export function fetchPnL(broker = "bybit", category = "linear"): Promise<PnLSnapshot> {
+  const params = new URLSearchParams({ broker, category });
   return request<PnLSnapshot>(`/api/v1/execution/pnl?${params.toString()}`);
 }
 
@@ -59,9 +59,9 @@ export function deactivateKillSwitch(): Promise<{ status: string }> {
   return request("/api/v1/execution/kill-switch/deactivate", { method: "POST" });
 }
 
-export function pnlWebSocketUrl(category = "linear"): string {
+export function pnlWebSocketUrl(broker = "bybit", category = "linear"): string {
   const base = BASE_URL || window.location.origin;
   const wsBase = base.replace(/^http/, "ws");
-  const params = new URLSearchParams({ category });
+  const params = new URLSearchParams({ broker, category });
   return `${wsBase}/api/v1/execution/ws/pnl?${params.toString()}`;
 }

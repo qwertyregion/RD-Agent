@@ -13,12 +13,12 @@ import { useWorkspaceStore } from "@/stores/workspaceStore";
 import { useState } from "react";
 
 export default function ExecutionDesk() {
-  const { activeSymbol, executionPrefill, clearExecutionPrefill } = useWorkspaceStore();
+  const { activeSymbol, activeBroker, executionPrefill, clearExecutionPrefill } = useWorkspaceStore();
   const statusQuery = useExecutionStatus();
-  const pnlQuery = usePnL();
+  const pnlQuery = usePnL(activeBroker);
   const submitOrder = useSubmitOrder();
   const killSwitch = useKillSwitch();
-  const { snapshot: wsSnapshot, connected } = usePnLWebSocket();
+  const { snapshot: wsSnapshot, connected } = usePnLWebSocket(activeBroker);
   const [lastError, setLastError] = useState<string | null>(null);
   const [lastOrderId, setLastOrderId] = useState<string | null>(null);
 
@@ -37,13 +37,16 @@ export default function ExecutionDesk() {
               submitting={submitOrder.isPending}
               onSubmit={(payload) => {
                 setLastError(null);
-                submitOrder.mutate(payload, {
-                  onSuccess: (data) => {
-                    setLastOrderId(data.order_id);
-                    clearExecutionPrefill();
+                submitOrder.mutate(
+                  { ...payload, broker: activeBroker },
+                  {
+                    onSuccess: (data) => {
+                      setLastOrderId(data.order_id);
+                      clearExecutionPrefill();
+                    },
+                    onError: (err) => setLastError(err instanceof Error ? err.message : "Order failed"),
                   },
-                  onError: (err) => setLastError(err instanceof Error ? err.message : "Order failed"),
-                });
+                );
               }}
             />
           </div>

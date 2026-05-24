@@ -8,6 +8,7 @@ import {
   submitOrder,
 } from "@/lib/executionApi";
 import type { OrderRequest, PnLSnapshot } from "@/lib/executionTypes";
+import type { ActiveBroker } from "@/stores/workspaceStore";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
@@ -19,18 +20,18 @@ export function useExecutionStatus() {
   });
 }
 
-export function usePositions() {
+export function usePositions(broker: ActiveBroker = "bybit") {
   return useQuery({
-    queryKey: ["execution", "positions"],
-    queryFn: () => fetchPositions(),
+    queryKey: ["execution", "positions", broker],
+    queryFn: () => fetchPositions(broker),
     refetchInterval: 5_000,
   });
 }
 
-export function usePnL() {
+export function usePnL(broker: ActiveBroker = "bybit") {
   return useQuery({
-    queryKey: ["execution", "pnl"],
-    queryFn: () => fetchPnL(),
+    queryKey: ["execution", "pnl", broker],
+    queryFn: () => fetchPnL(broker),
     refetchInterval: 5_000,
   });
 }
@@ -58,13 +59,13 @@ export function useKillSwitch() {
   return { activate, deactivate };
 }
 
-export function usePnLWebSocket(enabled = true) {
+export function usePnLWebSocket(broker: ActiveBroker = "bybit", enabled = true) {
   const [snapshot, setSnapshot] = useState<PnLSnapshot | null>(null);
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
     if (!enabled) return;
-    const ws = new WebSocket(pnlWebSocketUrl());
+    const ws = new WebSocket(pnlWebSocketUrl(broker));
     ws.onopen = () => setConnected(true);
     ws.onclose = () => setConnected(false);
     ws.onmessage = (event) => {
@@ -75,7 +76,7 @@ export function usePnLWebSocket(enabled = true) {
       }
     };
     return () => ws.close();
-  }, [enabled]);
+  }, [broker, enabled]);
 
   return { snapshot, connected };
 }

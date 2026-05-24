@@ -25,15 +25,23 @@ const TABS: { id: CommandCenterTab; label: string }[] = [
 ];
 
 export default function CommandCenter() {
-  const { activeSymbol, activeInterval, activeTab, setActiveSymbol, setActiveInterval, setActiveTab } =
-    useWorkspaceStore();
+  const {
+    activeSymbol,
+    activeInterval,
+    activeTab,
+    activeBroker,
+    setActiveSymbol,
+    setActiveInterval,
+    setActiveTab,
+    setActiveBroker,
+  } = useWorkspaceStore();
   const healthQuery = useHealth();
-  const symbolsQuery = useSymbols();
-  const klinesQuery = useKlines(activeSymbol, activeInterval);
-  const tickerQuery = useTicker(activeSymbol);
+  const symbolsQuery = useSymbols(activeBroker);
+  const klinesQuery = useKlines(activeSymbol, activeInterval, 500, activeBroker);
+  const tickerQuery = useTicker(activeSymbol, activeBroker);
 
-  const symbolOptions =
-    symbolsQuery.data?.symbols.map((item) => item.symbol) ?? ["BTCUSDT", "ETHUSDT", "SOLUSDT"];
+  const fallbackSymbols = activeBroker === "tiger" ? ["AAPL", "TSLA", "MSFT"] : ["BTCUSDT", "ETHUSDT", "SOLUSDT"];
+  const symbolOptions = symbolsQuery.data?.symbols.map((item) => item.symbol) ?? fallbackSymbols;
 
   const klinesError =
     klinesQuery.error instanceof Error ? klinesQuery.error.message : klinesQuery.isError ? "Failed to load klines" : null;
@@ -44,10 +52,21 @@ export default function CommandCenter() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-semibold tracking-tight">RD-Agent Terminal</h1>
-            <p className="text-sm text-[var(--color-muted)]">Market • Agent • Research • Execution — Phase 3</p>
+            <p className="text-sm text-[var(--color-muted)]">
+              Market • Agent • Research • Execution — Phase 4 (multi-broker)
+            </p>
           </div>
           {activeTab === "market" || activeTab === "execution" ? (
             <div className="flex items-center gap-3">
+              <Select value={activeBroker} onValueChange={(v) => setActiveBroker(v as "bybit" | "tiger")}>
+                <SelectTrigger className="w-[120px]">
+                  <SelectValue placeholder="Broker" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bybit">Bybit</SelectItem>
+                  <SelectItem value="tiger">Tiger</SelectItem>
+                </SelectContent>
+              </Select>
               <Select value={activeSymbol} onValueChange={setActiveSymbol}>
                 <SelectTrigger className="w-[140px]">
                   <SelectValue placeholder="Symbol" />

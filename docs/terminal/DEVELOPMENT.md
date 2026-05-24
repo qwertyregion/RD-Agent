@@ -133,3 +133,23 @@ Endpoints:
 
 Research Lab **Use as signal** prefills Execution Desk (manual confirm only).
 
+## Phase 4 — Tiger Trade + Multi-broker
+
+Broker selector in terminal header: **Bybit** (crypto) | **Tiger** (equities US/HK/CN).
+
+```env
+TIGER_MOCK_MODE=true          # default — no SDK/credentials needed
+TIGER_MARKET=US               # US | HK | CN
+TIGER_ID=
+TIGER_ACCOUNT=
+TIGER_PRIVATE_KEY_PATH=
+```
+
+Mock mode serves synthetic klines/tickers for AAPL, TSLA, etc. For live Tiger:
+
+1. `pip install tigeropen`
+2. Set `TIGER_MOCK_MODE=false` and credentials above
+3. Use Tiger paper trading account first
+
+OpenBB stub: `GET /api/v1/openbb/status` (widgets deferred).
+

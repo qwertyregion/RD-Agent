@@ -24,9 +24,16 @@ async def place_order(body: OrderRequest) -> OrderResponse:
 
 
 @router.delete("/orders/{order_id}")
-async def cancel_order(order_id: str, symbol: str, category: str = "linear") -> dict[str, str]:
+async def cancel_order(
+    order_id: str,
+    symbol: str,
+    broker: str = "bybit",
+    category: str = "linear",
+) -> dict[str, str]:
     try:
-        return await execution_service.cancel_order(symbol=symbol, order_id=order_id, category=category)
+        return await execution_service.cancel_order(
+            symbol=symbol, order_id=order_id, broker=broker, category=category
+        )
     except HTTPException:
         raise
     except Exception as exc:
@@ -34,17 +41,17 @@ async def cancel_order(order_id: str, symbol: str, category: str = "linear") -> 
 
 
 @router.get("/positions", response_model=list[Position])
-async def list_positions(category: str = "linear") -> list[Position]:
+async def list_positions(broker: str = "bybit", category: str = "linear") -> list[Position]:
     try:
-        return await execution_service.get_positions(category=category)
+        return await execution_service.get_positions(broker=broker, category=category)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 @router.get("/pnl", response_model=PnLSnapshot)
-async def get_pnl(category: str = "linear") -> PnLSnapshot:
+async def get_pnl(broker: str = "bybit", category: str = "linear") -> PnLSnapshot:
     try:
-        return await execution_service.get_pnl_snapshot(category=category)
+        return await execution_service.get_pnl_snapshot(broker=broker, category=category)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
@@ -64,18 +71,18 @@ async def deactivate_kill_switch() -> dict[str, str]:
 
 
 @router.websocket("/ws/pnl")
-async def pnl_websocket(websocket: WebSocket, category: str = "linear") -> None:
+async def pnl_websocket(websocket: WebSocket, broker: str = "bybit", category: str = "linear") -> None:
     await websocket.accept()
     queue = execution_service.subscribe_pnl()
     try:
-        snapshot = await execution_service.get_pnl_snapshot(category=category)
+        snapshot = await execution_service.get_pnl_snapshot(broker=broker, category=category)
         await websocket.send_json(snapshot.model_dump())
         while True:
             try:
                 update = await asyncio.wait_for(queue.get(), timeout=2.0)
                 await websocket.send_json(update.model_dump())
             except asyncio.TimeoutError:
-                snapshot = await execution_service.get_pnl_snapshot(category=category)
+                snapshot = await execution_service.get_pnl_snapshot(broker=broker, category=category)
                 await websocket.send_json(snapshot.model_dump())
     except WebSocketDisconnect:
         pass
